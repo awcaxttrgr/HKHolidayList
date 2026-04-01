@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="pageTitle">關於: 香港公眾假期</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --c-primary:      #c41e3a;
+      --c-primary-dark: #9e1830;
+      --c-primary-lt:   #f9eaea;
+      --c-bg:           #f0f2f5;
+      --c-surface:      #ffffff;
+      --c-border:       #e0e0e0;
+      --c-text:         #212121;
+      --c-muted:        #757575;
+      --shadow-sm:  0 1px 3px rgba(0,0,0,.10);
+      --shadow-md:  0 2px 8px rgba(0,0,0,.13);
+      --radius-sm:  4px;
+      --radius-md:  8px;
+    }
+
+    body {
+      font-family: -apple-system, 'Segoe UI', 'PingFang HK',
+                   'Microsoft JhengHei', Arial, sans-serif;
+      background: var(--c-bg);
+      color: var(--c-text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ── Header ───────────────────────────────────────────────── */
+    .app-header {
+      background: var(--c-primary);
+      color: #fff;
+      padding: .875rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .app-header h1 { font-size: 1.125rem; font-weight: 600; }
+
+    .header-actions { display: flex; align-items: center; gap: .75rem; }
+
+    .back-link {
+      color: rgba(255,255,255,.85);
+      font-size: .8125rem;
+      text-decoration: none;
+      border: 1px solid rgba(255,255,255,.4);
+      border-radius: var(--radius-sm);
+      padding: .25rem .625rem;
+      white-space: nowrap;
+      transition: background .15s;
+    }
+    .back-link:hover { background: rgba(255,255,255,.15); color: #fff; }
+
+    .form-select {
+      height: 2rem;
+      border: 1px solid rgba(255,255,255,.4);
+      border-radius: var(--radius-sm);
+      padding: 0 .5rem;
+      font-size: .8125rem;
+      background: rgba(255,255,255,.15);
+      color: #fff;
+      cursor: pointer;
+    }
+    .form-select option { background: var(--c-primary); color: #fff; }
+    .form-select:focus { outline: 2px solid rgba(255,255,255,.6); outline-offset: -1px; }
+
+    /* ── Content ──────────────────────────────────────────────── */
+    .page-content {
+      max-width: 800px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--c-surface);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .card-header {
+      background: var(--c-primary);
+      color: #fff;
+      padding: .625rem 1.25rem;
+      font-size: .9rem;
+      font-weight: 700;
+      letter-spacing: .03em;
+      text-transform: uppercase;
+    }
+    .card-body {
+      padding: 1.25rem;
+    }
+    .card-body p      { margin-bottom: .875rem; font-size: .9375rem; }
+    .card-body p:last-child { margin-bottom: 0; }
+    .card-body p.mt { margin-top: .875rem; }
+    .card-body a      { color: var(--c-primary); text-decoration: underline; word-break: break-all; }
+    .card-body a:hover { color: var(--c-primary-dark); }
+
+    /* ── Data format table ────────────────────────────────────── */
+    .fmt-table { width: 100%; border-collapse: collapse; margin-top: .5rem; }
+    .fmt-table th {
+      padding: .5rem .875rem;
+      font-size: .75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--c-primary-dark);
+      background: var(--c-primary-lt);
+      text-align: left;
+    }
+    .fmt-table td {
+      padding: .5rem .875rem;
+      font-size: .875rem;
+      border-top: 1px solid var(--c-border);
+      vertical-align: top;
+    }
+    .fmt-table tr:hover td { background: var(--c-primary-lt); }
+    .fmt-badge {
+      display: inline-block;
+      font-size: .65rem;
+      font-weight: 700;
+      font-family: ui-monospace, monospace;
+      background: var(--c-primary-lt);
+      color: var(--c-primary-dark);
+      border-radius: 3px;
+      padding: .1rem .35rem;
+      letter-spacing: .03em;
+    }
+
+    /* ── Notice box ───────────────────────────────────────────── */
+    .notice {
+      background: #fff8e1;
+      border-left: 4px solid #f9a825;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: .875rem 1rem;
+      font-size: .9rem;
+    }
+    .notice strong { color: #e65100; }
+
+    /* ── Code ─────────────────────────────────────────────────── */
+    code {
+      font-family: ui-monospace, 'Cascadia Code', 'Courier New', monospace;
+      font-size: .85em;
+      background: var(--c-primary-lt);
+      color: var(--c-primary-dark);
+      border-radius: 3px;
+      padding: .1rem .35rem;
+    }
+
+    /* ── Responsive ───────────────────────────────────────────── */
+    @media (max-width: 640px) {
+      .app-header { padding: .75rem 1rem; }
+      .page-content { padding: 0 .5rem; }
+      .card-body { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="app-header">
+  <h1 data-i18n="heading">關於: 香港公眾假期</h1>
+  <div class="header-actions">
+    <select id="lang-select" class="form-select" aria-label="Language">
+      <option value="en">English (en-GB)</option>
+      <option value="zh" selected>中文 (zh-HK)</option>
+    </select>
+    <a href="./index.html" class="back-link" data-i18n="backLink">← 返回應用程式</a>
+  </div>
+</header>
+
+<div class="page-content">
+
+  <!-- ── Data Source ─────────────────────────────────────────── -->
+  <div class="card">
+    <div class="card-header" data-i18n="srcHdr">資料來源</div>
+    <div class="card-body">
+      <p data-i18n="srcP1">假期資料直接來自香港特別行政區政府開放數據平台
+        <strong><a href="https://data.gov.hk" target="_blank" rel="noopener">data.gov.hk</a></strong>，
+        透過<strong>1823 聯絡中心</strong>發佈的 iCal JSON 數據源：</p>
+      <p>
+        <strong>English (en-GB):</strong><br>
+        <a href="https://www.1823.gov.hk/common/ical/en.json" target="_blank" rel="noopener">
+          https://www.1823.gov.hk/common/ical/en.json
+        </a>
+      </p>
+      <p>
+        <strong>中文 (zh-HK):</strong><br>
+        <a href="https://www.1823.gov.hk/common/ical/tc.json" target="_blank" rel="noopener">
+          https://www.1823.gov.hk/common/ical/tc.json
+        </a>
+      </p>
+      <p data-i18n="srcP4">資料由香港特別行政區政府公開發佈，受
+        <a href="https://data.gov.hk/en/terms-and-conditions" target="_blank" rel="noopener"
+           data-i18n-href-en="https://data.gov.hk/en/terms-and-conditions"
+           data-i18n-href-zh="https://data.gov.hk/tc/terms-and-conditions"
+           data-i18n-label-en="data.gov.hk Terms and Conditions"
+           data-i18n-label-zh="data.gov.hk 使用條款">data.gov.hk 使用條款</a>約束。</p>
+    </div>
+  </div>
+
+  <!-- ── Update Frequency ───────────────────────────────────── -->
+  <div class="card">
+    <div class="card-header" data-i18n="freqHdr">更新頻率</div>
+    <div class="card-body">
+      <p data-i18n="freqP1">儲存庫中的原始資料檔案（<code>data/en.json</code> 及 <code>data/tc.json</code>）
+        由 GitHub Actions 工作流程（<code>.github/workflows/update-holidays.yml</code>）
+        <strong>每週一 02:00 UTC 自動更新</strong>。</p>
+      <p data-i18n="freqP2">工作流程在伺服器端抓取兩個 JSON 數據源並將變更提交回儲存庫，
+        確保 GitHub Pages 網站的資料最多只有一週舊。
+        亦可在儲存庫的 <strong>Actions</strong> 分頁中手動觸發工作流程。</p>
+    </div>
+  </div>
+
+  <!-- ── Transformed Data Files ─────────────────────────────── -->
+  <div class="card">
+    <div class="card-header" data-i18n="fmtHdr">轉換後的資料檔案</div>
+    <div class="card-body">
+      <p data-i18n="fmtP1">應用程式可透過工具列中的 <strong>⬇ 下載</strong> 按鈕，
+        將所有假期以五種格式匯出。匯出欄位會跟隨目前列表設定：
+        日期會使用目前選定的日期格式，而<strong>星期</strong>欄只會在畫面中顯示時才輸出。</p>
+      <table class="fmt-table">
+        <thead>
+          <tr>
+            <th data-i18n="thFmt">格式</th>
+            <th data-i18n="thDesc">說明</th>
+            <th data-i18n="thOpens">可用程式開啟</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="fmt-badge">CSV</span></td>
+            <td data-i18n="csvDesc">UTF-8 逗號分隔值，含 BOM 以相容 Excel</td>
+            <td data-i18n="csvApps">Excel、Google 試算表、Numbers、任何文字編輯器</td>
+          </tr>
+          <tr>
+            <td><span class="fmt-badge">JSON</span></td>
+            <td data-i18n="jsonDesc">物件陣列 — 機器可讀，適合進一步處理</td>
+            <td data-i18n="jsonApps">任何開發工具、瀏覽器、文字編輯器</td>
+          </tr>
+          <tr>
+            <td><span class="fmt-badge">ODS</span></td>
+            <td data-i18n="odsDesc">OpenDocument 試算表 — ISO 標準開放格式</td>
+            <td data-i18n="odsApps">LibreOffice Calc、Google 試算表、Excel 2007+</td>
+          </tr>
+          <tr>
+            <td><span class="fmt-badge">XLSX</span></td>
+            <td data-i18n="xlsxDesc">Microsoft Excel 活頁簿（Office Open XML）</td>
+            <td data-i18n="xlsxApps">Microsoft Excel、Google 試算表、LibreOffice</td>
+          </tr>
+          <tr>
+            <td><span class="fmt-badge">XLS</span></td>
+            <td data-i18n="xlsDesc">舊版 Excel BIFF8 二進制格式</td>
+            <td data-i18n="xlsApps">Microsoft Excel（所有版本）、LibreOffice</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="mt" data-i18n="fmtP2">部署至 GitHub Pages 後，原始 JSON 檔案亦可透過以下同源網址直接存取：</p>
+      <p>
+        <code>./data/en.json</code> &nbsp;·&nbsp; <code>./data/tc.json</code>
+      </p>
+    </div>
+  </div>
+
+  <!-- ── Vibe-code disclaimer ────────────────────────────────── -->
+  <div class="card">
+    <div class="card-header" data-i18n="aboutHdr">關於本專案</div>
+    <div class="card-body">
+      <div class="notice">
+        <strong data-i18n="vibeStrong">⚡ 速成程式（Vibe-code）專案。</strong>
+        <span data-i18n="vibeText">本應用程式以最短時間迅速建置，以提供可用的解決方案。
+        程式碼由 AI 工具（GitHub Copilot）生成，未經正式程式碼審查或完整測試。
+        請自行評估風險後使用。</span>
+      </div>
+      <p class="mt" data-i18n="contribText">歡迎透過儲存庫的 Issues 及 Pull Requests 提出貢獻、錯誤回報或改進建議。</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'hkHolidayListPreferences';
+
+  const STRINGS = {
+    en: {
+      pageTitle:   'About: Hong Kong Public Holidays',
+      heading:     'About: Hong Kong Public Holidays',
+      backLink:    '← Back to app',
+      srcHdr:      'Data Source',
+      srcP1:       'Holiday data is sourced directly from the Hong Kong Government\'s open data platform <strong><a href="https://data.gov.hk" target="_blank" rel="noopener">data.gov.hk</a></strong>, via the <strong>1823 Contact Centre</strong> iCal feeds:',
+      srcP4:       'The data is published by the Hong Kong SAR Government and is openly available under the <a href="https://data.gov.hk/en/terms-and-conditions" target="_blank" rel="noopener">data.gov.hk Terms and Conditions</a>.',
+      freqHdr:     'Update Frequency',
+      freqP1:      'The raw data files (<code>data/en.json</code> and <code>data/tc.json</code>) in this repository are refreshed <strong>automatically every Monday at 02:00 UTC</strong> by a GitHub Actions workflow (<code>.github/workflows/update-holidays.yml</code>).',
+      freqP2:      'The workflow fetches both JSON feeds server-side and commits any changes back to the repository. This means the GitHub Pages site always serves data at most one week old. The workflow can also be triggered manually from the <strong>Actions</strong> tab of the repository.',
+      fmtHdr:      'Transformed Data Files',
+      fmtP1:       'The app can export all loaded holidays in five formats via the <strong>⬇ Download</strong> button in the toolbar. Export columns mirror the current table settings: the date uses the selected date format, and the <strong>Weekday</strong> column is only included when it is visible in the UI.',
+      thFmt:       'Format',
+      thDesc:      'Description',
+      thOpens:     'Opens in',
+      csvDesc:     'UTF-8 comma-separated values with BOM for Excel compatibility',
+      csvApps:     'Excel, Google Sheets, Numbers, any text editor',
+      jsonDesc:    'Array of objects — machine-readable, suitable for further processing',
+      jsonApps:    'Any developer tool, browser, text editor',
+      odsDesc:     'OpenDocument Spreadsheet — ISO standard open format',
+      odsApps:     'LibreOffice Calc, Google Sheets, Excel 2007+',
+      xlsxDesc:    'Microsoft Excel workbook (Office Open XML)',
+      xlsxApps:    'Microsoft Excel, Google Sheets, LibreOffice',
+      xlsDesc:     'Legacy Excel BIFF8 binary format',
+      xlsApps:     'Microsoft Excel (all versions), LibreOffice',
+      fmtP2:       'The raw source JSON files are also directly accessible at these same-origin URLs once deployed to GitHub Pages:',
+      aboutHdr:    'About this Project',
+      vibeStrong:  '⚡ Vibe-code project.',
+      vibeText:    ' This application was built quickly to provide a working solution in the shortest possible time. The code was generated with the help of AI tooling (GitHub Copilot) and has not undergone formal code review or extensive testing. Use at your own discretion.',
+      contribText: 'Contributions, bug reports, and improvements are welcome via the repository\'s Issues and Pull Requests.'
+    },
+    zh: {
+      pageTitle:   '關於: 香港公眾假期',
+      heading:     '關於: 香港公眾假期',
+      backLink:    '← 返回應用程式',
+      srcHdr:      '資料來源',
+      srcP1:       '假期資料直接來自香港特別行政區政府開放數據平台 <strong><a href="https://data.gov.hk" target="_blank" rel="noopener">data.gov.hk</a></strong>，透過<strong>1823 聯絡中心</strong>發佈的 iCal JSON 數據源：',
+      srcP4:       '資料由香港特別行政區政府公開發佈，受 <a href="https://data.gov.hk/tc/terms-and-conditions" target="_blank" rel="noopener">data.gov.hk 使用條款</a>約束。',
+      freqHdr:     '更新頻率',
+      freqP1:      '儲存庫中的原始資料檔案（<code>data/en.json</code> 及 <code>data/tc.json</code>）由 GitHub Actions 工作流程（<code>.github/workflows/update-holidays.yml</code>）<strong>每週一 02:00 UTC 自動更新</strong>。',
+      freqP2:      '工作流程在伺服器端抓取兩個 JSON 數據源並將變更提交回儲存庫，確保 GitHub Pages 網站的資料最多只有一週舊。亦可在儲存庫的 <strong>Actions</strong> 分頁中手動觸發工作流程。',
+      fmtHdr:      '轉換後的資料檔案',
+      fmtP1:       '應用程式可透過工具列中的 <strong>⬇ 下載</strong> 按鈕，將所有假期以五種格式匯出。匯出欄位會跟隨目前列表設定：日期會使用目前選定的日期格式，而<strong>星期</strong>欄只會在畫面中顯示時才輸出。',
+      thFmt:       '格式',
+      thDesc:      '說明',
+      thOpens:     '可用程式開啟',
+      csvDesc:     'UTF-8 逗號分隔值，含 BOM 以相容 Excel',
+      csvApps:     'Excel、Google 試算表、Numbers、任何文字編輯器',
+      jsonDesc:    '物件陣列 — 機器可讀，適合進一步處理',
+      jsonApps:    '任何開發工具、瀏覽器、文字編輯器',
+      odsDesc:     'OpenDocument 試算表 — ISO 標準開放格式',
+      odsApps:     'LibreOffice Calc、Google 試算表、Excel 2007+',
+      xlsxDesc:    'Microsoft Excel 活頁簿（Office Open XML）',
+      xlsxApps:    'Microsoft Excel、Google 試算表、LibreOffice',
+      xlsDesc:     '舊版 Excel BIFF8 二進制格式',
+      xlsApps:     'Microsoft Excel（所有版本）、LibreOffice',
+      fmtP2:       '部署至 GitHub Pages 後，原始 JSON 檔案亦可透過以下同源網址直接存取：',
+      aboutHdr:    '關於本專案',
+      vibeStrong:  '⚡ 速成程式（Vibe-code）專案。',
+      vibeText:    '本應用程式以最短時間迅速建置，以提供可用的解決方案。程式碼由 AI 工具（GitHub Copilot）生成，未經正式程式碼審查或完整測試。請自行評估風險後使用。',
+      contribText: '歡迎透過儲存庫的 Issues 及 Pull Requests 提出貢獻、錯誤回報或改進建議。'
+    }
+  };
+
+  let lang = 'zh';
+
+  function loadLangPreference() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return 'zh';
+      const saved = JSON.parse(raw);
+      return saved.lang === 'en' ? 'en' : 'zh';
+    } catch (_) {
+      return 'zh';
+    }
+  }
+
+  function saveLangPreference(nextLang) {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const saved = raw ? JSON.parse(raw) : {};
+      saved.lang = nextLang;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    } catch (_) {
+      // Ignore storage failures so the page remains usable.
+    }
+  }
+
+  function applyLang(l) {
+    lang = l;
+    const s = STRINGS[l];
+    document.documentElement.lang = l === 'zh' ? 'zh-HK' : 'en-GB';
+    document.title = s.pageTitle;
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (s[key] !== undefined) el.innerHTML = s[key];
+    });
+  }
+
+  lang = loadLangPreference();
+  document.getElementById('lang-select').value = lang;
+  document.getElementById('lang-select').addEventListener('change', function () {
+    saveLangPreference(this.value);
+    applyLang(this.value);
+  });
+  applyLang(lang);
+})();
+</script>
+</body>
+</html>

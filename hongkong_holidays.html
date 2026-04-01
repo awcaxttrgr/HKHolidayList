@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hong Kong Public Holidays</title>
+  <style>
+    /* ── Reset & base ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --c-primary:      #c41e3a;
+      --c-primary-dark: #9e1830;
+      --c-primary-lt:   #f9eaea;
+      --c-bg:           #f0f2f5;
+      --c-surface:      #ffffff;
+      --c-border:       #e0e0e0;
+      --c-text:         #212121;
+      --c-muted:        #757575;
+      --c-weekend:      #c62828;
+      --c-today-ring:   #1565c0;
+      --c-today-text:   #1565c0;
+      --shadow-sm:  0 1px 3px rgba(0,0,0,.10);
+      --shadow-md:  0 2px 8px rgba(0,0,0,.13);
+      --radius-sm:  4px;
+      --radius-md:  8px;
+    }
+
+    body {
+      font-family: -apple-system, 'Segoe UI', 'PingFang HK',
+                   'Microsoft JhengHei', Arial, sans-serif;
+      background: var(--c-bg);
+      color: var(--c-text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* ── Header ───────────────────────────────────────────────── */
+    .app-header {
+      background: var(--c-primary);
+      color: #fff;
+      padding: .875rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .app-header h1 { font-size: 1.25rem; font-weight: 600; }
+
+    /* ── Controls bar ─────────────────────────────────────────── */
+    .controls-bar {
+      background: var(--c-surface);
+      border-bottom: 1px solid var(--c-border);
+      padding: .625rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      align-items: center;
+    }
+    .ctrl-group { display: flex; align-items: center; gap: .5rem; }
+    .ctrl-label {
+      font-size: .8125rem;
+      font-weight: 500;
+      color: var(--c-muted);
+      white-space: nowrap;
+    }
+
+    .form-select, .form-input {
+      height: 2rem;
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-sm);
+      padding: 0 .5rem;
+      font-size: .8125rem;
+      background: var(--c-surface);
+      color: var(--c-text);
+      cursor: pointer;
+    }
+    .form-select:focus, .form-input:focus {
+      outline: 2px solid var(--c-primary);
+      outline-offset: -1px;
+      border-color: var(--c-primary);
+    }
+    .form-input { width: 148px; cursor: text; }
+    .form-input::placeholder { color: var(--c-muted); }
+    .wday-fmt-select { width: 4.5rem; }
+
+    .form-checkbox {
+      width: 1rem;
+      height: 1rem;
+      cursor: pointer;
+      accent-color: var(--c-primary);
+    }
+
+    .view-toggle {
+      display: flex;
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    .view-btn {
+      padding: 0 .875rem;
+      height: 2rem;
+      border: none;
+      border-right: 1px solid var(--c-border);
+      background: var(--c-surface);
+      color: var(--c-text);
+      cursor: pointer;
+      font-size: .8125rem;
+      display: flex;
+      align-items: center;
+      gap: .375rem;
+      transition: background .15s, color .15s;
+    }
+    .view-btn:last-child { border-right: none; }
+    .view-btn.active    { background: var(--c-primary); color: #fff; }
+    .view-btn:not(.active):hover { background: var(--c-primary-lt); }
+
+    /* ── Main content ─────────────────────────────────────────── */
+    .main-content {
+      max-width: 1000px;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+    }
+
+    /* ── State banner ─────────────────────────────────────────── */
+    .state-banner {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--c-muted);
+      font-size: 1rem;
+    }
+    .state-banner.is-error { color: var(--c-weekend); }
+
+    /* ── Year navigation ──────────────────────────────────────── */
+    .year-nav {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: .375rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .year-nav-arrow {
+      height: 2rem;
+      min-width: 2.25rem;
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-sm);
+      background: var(--c-surface);
+      color: var(--c-text);
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .15s;
+    }
+    .year-nav-arrow:hover:not(:disabled) {
+      background: var(--c-primary-lt);
+      border-color: var(--c-primary);
+    }
+    .year-nav-arrow:disabled { opacity: .35; cursor: not-allowed; }
+
+    .year-btn {
+      height: 2rem;
+      padding: 0 .75rem;
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-sm);
+      background: var(--c-surface);
+      color: var(--c-text);
+      cursor: pointer;
+      font-size: .875rem;
+      font-weight: 500;
+      transition: background .15s, color .15s, border-color .15s;
+    }
+    .year-btn:hover:not(.active) {
+      background: var(--c-primary-lt);
+      border-color: var(--c-primary);
+    }
+    .year-btn.active {
+      background: var(--c-primary);
+      color: #fff;
+      border-color: var(--c-primary);
+    }
+
+    /* ── Holiday table ────────────────────────────────────────── */
+    .year-card {
+      background: var(--c-surface);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .year-card-header {
+      background: var(--c-primary);
+      color: #fff;
+      padding: .75rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .year-card-title { font-size: 1.125rem; font-weight: 700; }
+    .year-card-count { font-size: .8rem; opacity: .8; }
+
+    .holiday-table { width: 100%; border-collapse: collapse; }
+    .holiday-table thead tr { background: var(--c-primary-lt); }
+    .holiday-table th {
+      padding: .5625rem 1.25rem;
+      font-size: .75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--c-primary-dark);
+      text-align: left;
+    }
+    .holiday-table tbody tr { border-top: 1px solid var(--c-border); }
+    .holiday-table tbody tr:hover { background: var(--c-primary-lt); }
+    .holiday-table td { padding: .5625rem 1.25rem; font-size: .9rem; }
+
+    .col-date {
+      font-family: ui-monospace, 'Cascadia Code', 'Courier New', monospace;
+      font-size: .85rem;
+      white-space: nowrap;
+    }
+    .col-weekday { color: var(--c-muted); font-size: .85rem; white-space: nowrap; }
+    .col-weekday.is-weekend { color: var(--c-weekend); }
+
+    /* ── Data source ──────────────────────────────────────────── */
+    .data-source {
+      font-size: .75rem;
+      color: var(--c-muted);
+      text-align: right;
+      margin-top: .5rem;
+      padding: 0 .25rem;
+    }
+
+    /* ── Calendar view ────────────────────────────────────────── */
+    .cal-year-block { margin-bottom: 1.5rem; }
+    .cal-year-block:last-child { margin-bottom: 0; }
+
+    .cal-year-header {
+      background: var(--c-primary);
+      color: #fff;
+      padding: .75rem 1.25rem;
+      font-size: 1.125rem;
+      font-weight: 700;
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+    }
+
+    .cal-months-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 1px;
+      background: var(--c-border);
+      border: 1px solid var(--c-border);
+      border-top: none;
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+      overflow: hidden;
+    }
+    .cal-month { background: var(--c-surface); padding: .625rem .75rem; }
+    .cal-month-title {
+      font-size: .8125rem;
+      font-weight: 600;
+      color: var(--c-primary);
+      text-align: center;
+      margin-bottom: .375rem;
+    }
+
+    .cal-week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 1px;
+    }
+    .cal-dow-hdr {
+      font-size: .65rem;
+      font-weight: 600;
+      text-align: center;
+      padding: .1rem 0;
+      color: var(--c-muted);
+    }
+    .cal-dow-hdr.is-weekend { color: var(--c-weekend); }
+
+    .cal-cell {
+      font-size: .7rem;
+      text-align: center;
+      border-radius: 50%;
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 1px auto;
+      max-width: 1.75rem;
+    }
+    .cal-cell.is-empty  { visibility: hidden; }
+    .cal-cell.is-weekend:not(.is-holiday) { color: var(--c-weekend); }
+    .cal-cell.is-holiday {
+      background: var(--c-primary);
+      color: #fff;
+      font-weight: 700;
+      cursor: help;
+    }
+    .cal-cell.is-today:not(.is-holiday) {
+      box-shadow: 0 0 0 2px var(--c-today-ring);
+      color: var(--c-today-text);
+      font-weight: 600;
+    }
+    .cal-cell.is-today.is-holiday {
+      box-shadow: 0 0 0 2px var(--c-today-ring);
+    }
+
+    /* ── Utility ──────────────────────────────────────────────── */
+    .hidden { display: none !important; }
+
+    /* ── Responsive ───────────────────────────────────────────── */
+    @media (max-width: 640px) {
+      .app-header       { padding: .75rem 1rem; }
+      .app-header h1    { font-size: 1.05rem; }
+      .controls-bar     { padding: .5rem 1rem; gap: .75rem; }
+      .main-content     { padding: 0 .5rem; }
+      .holiday-table th,
+      .holiday-table td { padding: .5rem .75rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────────── -->
+<header class="app-header">
+  <h1 id="app-title">Hong Kong Public Holidays</h1>
+  <select id="lang-select" class="form-select" aria-label="Language">
+    <option value="en">English (en-GB)</option>
+    <option value="zh">中文 (zh-HK)</option>
+  </select>
+</header>
+
+<!-- ── Controls ────────────────────────────────────────────────── -->
+<div class="controls-bar">
+
+  <!-- Date format -->
+  <div class="ctrl-group">
+    <label class="ctrl-label" id="lbl-format" for="format-select">Date format:</label>
+    <select id="format-select" class="form-select">
+      <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+      <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+      <option value="custom">Custom…</option>
+    </select>
+    <input id="custom-format" class="form-input hidden" type="text"
+           value="DD MMM YYYY" placeholder="e.g. DD MMM YYYY"
+           title="Tokens: YYYY YY MMMM MMM MM M DD D dddd ddd"
+           aria-label="Custom date format">
+  </div>
+
+  <!-- Weekday -->
+  <div class="ctrl-group">
+    <input id="show-weekday-cb" class="form-checkbox" type="checkbox" checked>
+    <label class="ctrl-label" id="lbl-weekday" for="show-weekday-cb">Show weekday</label>
+    <select id="weekday-fmt" class="form-select wday-fmt-select">
+      <option value="ddd">ddd</option>
+      <option value="dddd">dddd</option>
+    </select>
+  </div>
+
+  <!-- View toggle -->
+  <div class="ctrl-group">
+    <span class="ctrl-label" id="lbl-view">View:</span>
+    <div class="view-toggle" role="group" aria-label="View mode">
+      <button id="btn-table"    class="view-btn active" type="button">☰ Table</button>
+      <button id="btn-calendar" class="view-btn"        type="button">📅 Calendar</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Main ─────────────────────────────────────────────────────── -->
+<main class="main-content">
+
+  <div id="state-banner" class="state-banner" role="status" aria-live="polite">
+    Loading holidays…
+  </div>
+
+  <!-- Table view -->
+  <div id="table-view" class="hidden">
+    <nav id="year-nav" class="year-nav" aria-label="Year navigation"></nav>
+    <div id="year-card-container"></div>
+    <p id="table-source" class="data-source"></p>
+  </div>
+
+  <!-- Calendar view -->
+  <div id="calendar-view" class="hidden">
+    <div id="calendar-container"></div>
+    <p id="cal-source" class="data-source"></p>
+  </div>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ── Constants ──────────────────────────────────────────────── */
+  // Data files are fetched server-side by the GitHub Actions workflow
+  // (.github/workflows/update-holidays.yml) and committed to data/.
+  // The page loads them from the same origin — no CORS issues.
+  const LOCAL = {
+    en: './data/en.json',
+    zh: './data/tc.json'
+  };
+  const UPSTREAM = {
+    en: 'https://www.1823.gov.hk/common/ical/en.json',
+    zh: 'https://www.1823.gov.hk/common/ical/tc.json'
+  };
+
+  /* ── i18n ───────────────────────────────────────────────────── */
+  const I18N = {
+    en: {
+      appTitle:     'Hong Kong Public Holidays',
+      fmtLabel:     'Date format:',
+      wdayLabel:    'Show weekday',
+      viewLabel:    'View:',
+      tableBtn:     '☰ Table',
+      calBtn:       '📅 Calendar',
+      loading:      'Loading holidays…',
+      error:        'Failed to load holiday data. Please try again.',
+      holidayWord:  'holidays',
+      noData:       'No holiday data for this year.',
+      colDate:      'Date',
+      colWeekday:   'Weekday',
+      colName:      'Holiday',
+      sourceLabel:  'Data source: ',
+      days3:  ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+      days:   ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+      months: ['January','February','March','April','May','June',
+               'July','August','September','October','November','December'],
+      months3:['Jan','Feb','Mar','Apr','May','Jun',
+               'Jul','Aug','Sep','Oct','Nov','Dec']
+    },
+    zh: {
+      appTitle:     '香港公眾假期',
+      fmtLabel:     '日期格式：',
+      wdayLabel:    '顯示星期',
+      viewLabel:    '檢視：',
+      tableBtn:     '☰ 列表',
+      calBtn:       '📅 日曆',
+      loading:      '正在載入假期資料…',
+      error:        '無法載入假期資料，請稍後再試。',
+      holidayWord:  '個假期',
+      noData:       '本年度沒有假期資料。',
+      colDate:      '日期',
+      colWeekday:   '星期',
+      colName:      '假期名稱',
+      sourceLabel:  '資料來源：',
+      days3:  ['日','一','二','三','四','五','六'],
+      days:   ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'],
+      months: ['一月','二月','三月','四月','五月','六月',
+               '七月','八月','九月','十月','十一月','十二月'],
+      months3:['1月','2月','3月','4月','5月','6月',
+               '7月','8月','9月','10月','11月','12月']
+    }
+  };
+
+  /* ── State ──────────────────────────────────────────────────── */
+  const S = {
+    lang:        'en',
+    holidays:    [],   // [{date, dateStr:'YYYYMMDD', summary}]
+    years:       [],   // desc
+    currentYear: null,
+    view:        'table',
+    dateFmt:     'YYYY-MM-DD',
+    customFmt:   'DD MMM YYYY',
+    showWeekday: true,
+    wdayFmt:     'ddd'
+  };
+
+  /* ── DOM refs ───────────────────────────────────────────────── */
+  const q = id => document.getElementById(id);
+  const E = {
+    appTitle:    q('app-title'),
+    langSelect:  q('lang-select'),
+    fmtSelect:   q('format-select'),
+    customFmt:   q('custom-format'),
+    wdayCb:      q('show-weekday-cb'),
+    wdayFmt:     q('weekday-fmt'),
+    lblFormat:   q('lbl-format'),
+    lblWeekday:  q('lbl-weekday'),
+    lblView:     q('lbl-view'),
+    btnTable:    q('btn-table'),
+    btnCal:      q('btn-calendar'),
+    banner:      q('state-banner'),
+    tableView:   q('table-view'),
+    calView:     q('calendar-view'),
+    yearNav:     q('year-nav'),
+    cardBox:     q('year-card-container'),
+    tableSource: q('table-source'),
+    calBox:      q('calendar-container'),
+    calSource:   q('cal-source')
+  };
+
+  /* ── Fetch ──────────────────────────────────────────────────── */
+  async function getJSON(url) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }
+
+  async function loadData() {
+    setBanner(I18N[S.lang].loading, false);
+    let data;
+    try {
+      data = await getJSON(LOCAL[S.lang]);
+    } catch (err) {
+      setBanner(I18N[S.lang].error, true);
+      return;
+    }
+    S.holidays = parseHolidays(data);
+    const ys = new Set(S.holidays.map(h => h.date.getFullYear()));
+    S.years = [...ys].sort((a, b) => b - a);
+    S.currentYear = S.years[0] ?? null;
+    hideBanner();
+    render();
+  }
+
+  /* ── Parse ──────────────────────────────────────────────────── */
+  function parseHolidays(data) {
+    const vcal = Array.isArray(data.vcalendar) ? data.vcalendar[0] : data.vcalendar;
+    if (!vcal || !Array.isArray(vcal.vevent)) return [];
+    return vcal.vevent
+      .map(ev => {
+        const raw = Array.isArray(ev.dtstart) ? ev.dtstart[0] : ev.dtstart;
+        const ds  = String(raw).replace(/\D/g, '').slice(0, 8);
+        if (ds.length !== 8) return null;
+        const date = new Date(+ds.slice(0,4), +ds.slice(4,6) - 1, +ds.slice(6,8));
+        return { date, dateStr: ds, summary: String(ev.summary ?? '') };
+      })
+      .filter(Boolean)
+      .sort((a, b) => a.date - b.date);
+  }
+
+  /* ── Formatting ─────────────────────────────────────────────── */
+  const TOKEN_RE = /YYYY|YY|MMMM|MMM|MM|M|DD|D|dddd|ddd/g;
+
+  function fmtDate(date, fmt) {
+    const loc = I18N[S.lang];
+    const y4  = String(date.getFullYear());
+    const map = {
+      YYYY: y4,
+      YY:   y4.slice(-2),
+      MMMM: loc.months[date.getMonth()],
+      MMM:  loc.months3[date.getMonth()],
+      MM:   String(date.getMonth() + 1).padStart(2, '0'),
+      M:    String(date.getMonth() + 1),
+      DD:   String(date.getDate()).padStart(2, '0'),
+      D:    String(date.getDate()),
+      dddd: loc.days[date.getDay()],
+      ddd:  loc.days3[date.getDay()]
+    };
+    return fmt.replace(TOKEN_RE, t => map[t] ?? t);
+  }
+
+  function activeFmt() {
+    return S.dateFmt === 'custom' ? (S.customFmt || 'YYYY-MM-DD') : S.dateFmt;
+  }
+
+  function wdayStr(date) {
+    const loc = I18N[S.lang];
+    return S.wdayFmt === 'dddd' ? loc.days[date.getDay()] : loc.days3[date.getDay()];
+  }
+
+  function isWeekend(d) { return d.getDay() === 0 || d.getDay() === 6; }
+
+  function toKey(date) {
+    return String(date.getFullYear())
+      + String(date.getMonth() + 1).padStart(2, '0')
+      + String(date.getDate()).padStart(2, '0');
+  }
+
+  /* ── Banner helpers ─────────────────────────────────────────── */
+  function setBanner(msg, isErr) {
+    E.banner.textContent = msg;
+    E.banner.className = 'state-banner' + (isErr ? ' is-error' : '');
+    E.banner.classList.remove('hidden');
+    E.tableView.classList.add('hidden');
+    E.calView.classList.add('hidden');
+  }
+  function hideBanner() { E.banner.classList.add('hidden'); }
+
+  /* ── i18n sync ──────────────────────────────────────────────── */
+  function applyI18n() {
+    const loc = I18N[S.lang];
+    document.documentElement.lang = S.lang === 'zh' ? 'zh-HK' : 'en-GB';
+    document.title             = loc.appTitle;
+    E.appTitle.textContent     = loc.appTitle;
+    E.lblFormat.textContent    = loc.fmtLabel;
+    E.lblWeekday.textContent   = loc.wdayLabel;
+    E.lblView.textContent      = loc.viewLabel;
+    E.btnTable.textContent     = loc.tableBtn;
+    E.btnCal.textContent       = loc.calBtn;
+    E.tableSource.textContent  = loc.sourceLabel + UPSTREAM[S.lang];
+    E.calSource.textContent    = loc.sourceLabel + UPSTREAM[S.lang];
+  }
+
+  /* ── Render dispatcher ──────────────────────────────────────── */
+  function render() {
+    applyI18n();
+    if (S.view === 'table') {
+      E.tableView.classList.remove('hidden');
+      E.calView.classList.add('hidden');
+      renderYearNav();
+      renderTable();
+    } else {
+      E.tableView.classList.add('hidden');
+      E.calView.classList.remove('hidden');
+      renderCalendar();
+    }
+  }
+
+  /* ── Year navigation ────────────────────────────────────────── */
+  function renderYearNav() {
+    const nav = E.yearNav;
+    nav.innerHTML = '';
+    if (S.years.length < 2) return;
+
+    const idx  = S.years.indexOf(S.currentYear);
+    const prev = document.createElement('button');
+    prev.className = 'year-nav-arrow';
+    prev.type      = 'button';
+    prev.textContent = '‹';
+    prev.title     = idx > 0 ? String(S.years[idx - 1]) : '';
+    prev.disabled  = idx <= 0;
+    prev.addEventListener('click', () => {
+      if (idx > 0) { S.currentYear = S.years[idx - 1]; refreshTable(); }
+    });
+    nav.appendChild(prev);
+
+    S.years.forEach(yr => {
+      const btn = document.createElement('button');
+      btn.type      = 'button';
+      btn.className = 'year-btn' + (yr === S.currentYear ? ' active' : '');
+      btn.textContent = yr;
+      btn.addEventListener('click', () => { S.currentYear = yr; refreshTable(); });
+      nav.appendChild(btn);
+    });
+
+    const next = document.createElement('button');
+    next.className = 'year-nav-arrow';
+    next.type      = 'button';
+    next.textContent = '›';
+    next.title     = idx < S.years.length - 1 ? String(S.years[idx + 1]) : '';
+    next.disabled  = idx >= S.years.length - 1;
+    next.addEventListener('click', () => {
+      if (idx < S.years.length - 1) { S.currentYear = S.years[idx + 1]; refreshTable(); }
+    });
+    nav.appendChild(next);
+  }
+
+  function refreshTable() { renderYearNav(); renderTable(); }
+
+  /* ── Table rendering ────────────────────────────────────────── */
+  function renderTable() {
+    const box = E.cardBox;
+    box.innerHTML = '';
+    const loc = I18N[S.lang];
+
+    if (!S.currentYear) {
+      box.innerHTML = `<p class="state-banner">${loc.noData}</p>`;
+      return;
+    }
+
+    const rows = S.holidays.filter(h => h.date.getFullYear() === S.currentYear);
+
+    /* card wrapper */
+    const card  = document.createElement('div');
+    card.className = 'year-card';
+
+    /* card header */
+    const hdr   = document.createElement('div');
+    hdr.className = 'year-card-header';
+    const titleEl = document.createElement('span');
+    titleEl.className = 'year-card-title';
+    titleEl.textContent = S.currentYear;
+    const countEl = document.createElement('span');
+    countEl.className = 'year-card-count';
+    countEl.textContent = `${rows.length} ${loc.holidayWord}`;
+    hdr.appendChild(titleEl);
+    hdr.appendChild(countEl);
+    card.appendChild(hdr);
+
+    /* table */
+    const table = document.createElement('table');
+    table.className = 'holiday-table';
+
+    const thead = document.createElement('thead');
+    const hrow  = document.createElement('tr');
+    [loc.colDate,
+     S.showWeekday ? loc.colWeekday : null,
+     loc.colName
+    ].forEach(label => {
+      if (label == null) return;
+      const th = document.createElement('th');
+      th.textContent = label;
+      hrow.appendChild(th);
+    });
+    thead.appendChild(hrow);
+    table.appendChild(thead);
+
+    const tbody = document.createElement('tbody');
+    const fmt   = activeFmt();
+    rows.forEach(h => {
+      const tr = document.createElement('tr');
+
+      const tdDate = document.createElement('td');
+      tdDate.className   = 'col-date';
+      tdDate.textContent = fmtDate(h.date, fmt);
+      tr.appendChild(tdDate);
+
+      if (S.showWeekday) {
+        const tdWd = document.createElement('td');
+        tdWd.className   = 'col-weekday' + (isWeekend(h.date) ? ' is-weekend' : '');
+        tdWd.textContent = wdayStr(h.date);
+        tr.appendChild(tdWd);
+      }
+
+      const tdName = document.createElement('td');
+      tdName.textContent = h.summary;
+      tr.appendChild(tdName);
+
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    card.appendChild(table);
+    box.appendChild(card);
+  }
+
+  /* ── Calendar rendering ─────────────────────────────────────── */
+  function renderCalendar() {
+    const box = E.calBox;
+    box.innerHTML = '';
+    if (!S.holidays.length) return;
+
+    const loc       = I18N[S.lang];
+    const firstDate = S.holidays[0].date;
+    const lastDate  = S.holidays[S.holidays.length - 1].date;
+    const todayKey  = toKey(new Date());
+
+    /* build holiday lookup */
+    const hlMap = {};
+    S.holidays.forEach(h => {
+      if (!hlMap[h.dateStr]) hlMap[h.dateStr] = [];
+      hlMap[h.dateStr].push(h.summary);
+    });
+
+    S.years.forEach(year => {
+      const toShow = [];
+      for (let m = 0; m < 12; m++) {
+        const mStart = new Date(year, m, 1);
+        const mEnd   = new Date(year, m + 1, 0);
+        if (mEnd < firstDate || mStart > lastDate) continue;
+        toShow.push(m);
+      }
+      if (!toShow.length) return;
+
+      const block = document.createElement('div');
+      block.className = 'cal-year-block';
+
+      const yHdr = document.createElement('div');
+      yHdr.className   = 'cal-year-header';
+      yHdr.textContent = year;
+      block.appendChild(yHdr);
+
+      const mGrid = document.createElement('div');
+      mGrid.className = 'cal-months-grid';
+      toShow.forEach(m => mGrid.appendChild(buildMonth(year, m, hlMap, todayKey, loc)));
+      block.appendChild(mGrid);
+      box.appendChild(block);
+    });
+  }
+
+  function buildMonth(year, month, hlMap, todayKey, loc) {
+    const wrap = document.createElement('div');
+    wrap.className = 'cal-month';
+
+    const title = document.createElement('div');
+    title.className   = 'cal-month-title';
+    title.textContent = loc.months[month];
+    wrap.appendChild(title);
+
+    const grid = document.createElement('div');
+    grid.className = 'cal-week-grid';
+
+    /* day-of-week headers */
+    loc.days3.forEach((d, i) => {
+      const h = document.createElement('div');
+      h.className   = 'cal-dow-hdr' + (i === 0 || i === 6 ? ' is-weekend' : '');
+      h.textContent = d;
+      grid.appendChild(h);
+    });
+
+    const firstDow    = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    /* leading empty cells */
+    for (let i = 0; i < firstDow; i++) {
+      const emp = document.createElement('div');
+      emp.className   = 'cal-cell is-empty';
+      emp.textContent = ' ';
+      grid.appendChild(emp);
+    }
+
+    /* day cells */
+    for (let day = 1; day <= daysInMonth; day++) {
+      const date   = new Date(year, month, day);
+      const dow    = date.getDay();
+      const key    = toKey(date);
+      const isHol  = !!hlMap[key];
+      const isToday = key === todayKey;
+
+      const cell = document.createElement('div');
+      let cls = 'cal-cell';
+      if (isHol)            cls += ' is-holiday';
+      if (isToday)          cls += ' is-today';
+      if (!isHol && (dow === 0 || dow === 6)) cls += ' is-weekend';
+      cell.className   = cls;
+      cell.textContent = day;
+      if (isHol) cell.title = hlMap[key].join('\n');
+      grid.appendChild(cell);
+    }
+
+    wrap.appendChild(grid);
+    return wrap;
+  }
+
+  /* ── Event listeners ────────────────────────────────────────── */
+  E.langSelect.addEventListener('change', () => {
+    S.lang = E.langSelect.value;
+    loadData();
+  });
+
+  E.fmtSelect.addEventListener('change', () => {
+    S.dateFmt = E.fmtSelect.value;
+    E.customFmt.classList.toggle('hidden', S.dateFmt !== 'custom');
+    if (S.view === 'table' && S.currentYear) refreshTable();
+  });
+
+  E.customFmt.addEventListener('input', () => {
+    S.customFmt = E.customFmt.value;
+    if (S.view === 'table' && S.currentYear) renderTable();
+  });
+
+  E.wdayCb.addEventListener('change', () => {
+    S.showWeekday = E.wdayCb.checked;
+    E.wdayFmt.classList.toggle('hidden', !S.showWeekday);
+    if (S.view === 'table' && S.currentYear) renderTable();
+  });
+
+  E.wdayFmt.addEventListener('change', () => {
+    S.wdayFmt = E.wdayFmt.value;
+    if (S.view === 'table' && S.currentYear) renderTable();
+  });
+
+  E.btnTable.addEventListener('click', () => {
+    S.view = 'table';
+    E.btnTable.classList.add('active');
+    E.btnCal.classList.remove('active');
+    if (S.holidays.length) render();
+  });
+
+  E.btnCal.addEventListener('click', () => {
+    S.view = 'calendar';
+    E.btnCal.classList.add('active');
+    E.btnTable.classList.remove('active');
+    if (S.holidays.length) render();
+  });
+
+  /* ── Init ───────────────────────────────────────────────────── */
+  loadData();
+
+})();
+</script>
+</body>
+</html>

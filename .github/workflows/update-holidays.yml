@@ -1,0 +1,39 @@
+name: Update Holiday Data
+
+# ── Triggers ────────────────────────────────────────────────────
+on:
+  schedule:
+    # Runs every Monday at 02:00 UTC — holidays rarely change mid-week
+    - cron: '0 2 * * 1'
+  workflow_dispatch:   # allow manual run from the Actions tab
+
+# ── Permissions ──────────────────────────────────────────────────
+permissions:
+  contents: write     # needed to commit updated data files
+
+# ── Job ─────────────────────────────────────────────────────────
+jobs:
+  fetch-and-commit:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch holiday JSON from 1823.gov.hk
+        run: |
+          mkdir -p data
+          curl -fsSL "https://www.1823.gov.hk/common/ical/en.json" -o data/en.json
+          curl -fsSL "https://www.1823.gov.hk/common/ical/tc.json" -o data/tc.json
+
+      - name: Commit and push if data changed
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "No changes to holiday data."
+          else
+            git commit -m "chore: refresh holiday data [skip ci]"
+            git push
+          fi
